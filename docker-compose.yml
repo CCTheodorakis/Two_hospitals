@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    container_name: hy489-db
+    environment:
+      POSTGRES_USER: hy489
+      POSTGRES_PASSWORD: hy489
+      POSTGRES_DB: hy489
+    ports:
+      - "5432:5432"   # Postgres
+      - "8888:8888"   # Jupyter (published here because jupyter shares this network)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hy489 -d hy489"]
+      interval: 3s
+      retries: 20
+
+  jupyter:
+    build: .
+    container_name: hy489-jupyter
+    # Share the db container's network so the notebook's
+    # postgresql+psycopg://hy489:hy489@localhost:5432/hy489 works unchanged.
+    network_mode: "service:db"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/work
+
+volumes:
+  pgdata:

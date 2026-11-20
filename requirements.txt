@@ -1,0 +1,21 @@
+# Combined requirements for all labs. Rebuild after editing: docker compose up --build
+ 
+# --- shared across labs ---
+pandas>=2.0
+jupyter>=1.0
+matplotlib>=3.7
+ 
+# --- lab01: foundations (SQL + Postgres) ---
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1
+ 
+# --- FHIR lab ---
+requests>=2.31
+fhir.resources>=7.1,<8
+ 
+# --- lab03: nothing extra, pandas + jupyter above cover it ---
+ 
+# --- imaging labs ---
+pydicom>=2.3
+numpy>=1.24
+ 
