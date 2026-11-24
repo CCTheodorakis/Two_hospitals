@@ -1,0 +1,58 @@
+WITH
+-- replace A with Bs site rule once B loads
+raw_window AS (
+    SELECT
+        person_id,
+        condition_concept_id,
+        condition_type_concept_id,
+        condition_source_value,
+        'A' AS site
+    FROM condition_occurrence
+    WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
+),
+scenarios(scenario) AS (
+    VALUES
+        ('1_baseline'),
+        ('2_etl_drop_unmapped'),
+        ('3_etl_exclude_letters'),
+),
+sim_rows AS (
+    SELECT
+        s.scenario,
+        r.site,
+        r.person_id,
+    FROM scenarios s
+    JOIN raw_window r ON 1 = 1
+    WHERE
+        (s.scenario != '2_etl_drop_unmapped' OR r.condition_concept_id != 0)
+        -- replace -1 with the condition_type_concept_id B will assign to letter
+        AND (s.scenario != '3_etl_exclude_letters' OR NOT (r.site = 'B' AND r.condition_type_concept_id = -1))
+),
+denom AS (
+    SELECT
+        scenario,
+        count(DISTINCT site || ':' || person_id) AS pool_denom
+    FROM sim_rows
+    GROUP BY scenario
+),
+targets(condition_name, ancestor_id) AS (
+    VALUES
+        ('Type 2 diabetes', 201826),
+        ('Essential hypertension', 320128),
+        ('COPD', NULL)
+)
+SELECT
+    d.scenario,
+    t.condition_name,
+    count(DISTINCT sr.site || ':' || sr.person_id) AS pool_cases,
+    d.pool_denom,
+    round(100.0 * count(DISTINCT sr.site || ':' || sr.person_id) / NULLIF(d.pool_denom, 0), 2) AS pool_pct
+FROM denom d
+CROSS JOIN targets t
+LEFT JOIN concept_ancestor ca
+    ON ca.ancestor_concept_id = t.ancestor_id
+LEFT JOIN sim_rows sr
+    ON sr.scenario = d.scenario
+   AND sr.eff_concept_id = ca.descendant_concept_id
+GROUP BY d.scenario, t.condition_name, d.pool_denom
+ORDER BY t.condition_name, d.scenario;

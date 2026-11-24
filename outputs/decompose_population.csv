@@ -1,0 +1,7 @@
+sex,age_band,n_patients
+FEMALE,50_to_69,10
+FEMALE,70_and_over,8
+FEMALE,under_50,32
+MALE,50_to_69,4
+MALE,70_and_over,8
+MALE,under_50,38

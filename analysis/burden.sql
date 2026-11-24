@@ -1,0 +1,50 @@
+WITH
+-- replace A with Bs site rule once B loads
+tagged AS (
+    SELECT
+        person_id,
+        condition_concept_id,
+        'A' AS site
+    FROM condition_occurrence
+    WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
+),
+sites(site) AS (
+    VALUES ('A'), ('B'), ('pooled')
+),
+expanded AS (
+    SELECT site, person_id, condition_concept_id FROM tagged
+    UNION ALL
+    SELECT 'pooled' AS site, person_id, condition_concept_id FROM tagged
+),
+
+
+denom AS (
+    SELECT s.site, count(DISTINCT e.person_id) AS n_denom
+    FROM sites s
+    LEFT JOIN expanded e ON e.site = s.site
+    GROUP BY s.site
+),
+
+targets(condition_name, ancestor_id) AS (
+    VALUES
+        ('Type 2 diabetes', 201826),
+        ('Essential hypertension', 320128),
+        ('COPD', NULL)
+)
+SELECT
+    d.site,
+    t.condition_name,
+    count(DISTINCT e.person_id) AS n_cases,
+    d.n_denom,
+    round(100.0 * count(DISTINCT e.person_id) / NULLIF(d.n_denom, 0), 2) AS pct
+FROM denom d
+CROSS JOIN targets t
+LEFT JOIN concept_ancestor ca
+    ON ca.ancestor_concept_id = t.ancestor_id
+LEFT JOIN expanded e
+    ON e.site = d.site
+   AND e.condition_concept_id = ca.descendant_concept_id
+GROUP BY d.site, t.condition_name, d.n_denom
+ORDER BY
+    CASE d.site WHEN 'A' THEN 1 WHEN 'B' THEN 2 ELSE 3 END,
+    t.condition_name;

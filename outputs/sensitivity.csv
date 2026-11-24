@@ -1,0 +1,13 @@
+scenario,condition_name,pool_cases,pool_denom,pool_pct
+1_baseline,COPD,0,100,0.0
+2_etl_drop_unmapped,COPD,0,93,0.0
+3_etl_exclude_letters,COPD,0,100,0.0
+4_map_rescue_latin_y,COPD,0,100,0.0
+1_baseline,Essential hypertension,30,100,30.0
+2_etl_drop_unmapped,Essential hypertension,30,93,32.26
+3_etl_exclude_letters,Essential hypertension,30,100,30.0
+4_map_rescue_latin_y,Essential hypertension,30,100,30.0
+1_baseline,Type 2 diabetes,6,100,6.0
+2_etl_drop_unmapped,Type 2 diabetes,6,93,6.45
+3_etl_exclude_letters,Type 2 diabetes,6,100,6.0
+4_map_rescue_latin_y,Type 2 diabetes,6,100,6.0

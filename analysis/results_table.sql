@@ -1,0 +1,44 @@
+WITH
+-- replace A with Bs site rule once B loads
+tagged AS (
+    SELECT
+        person_id,
+        condition_concept_id,
+        'A' AS site
+    FROM condition_occurrence
+    WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
+),
+denom AS (
+    SELECT
+        count(DISTINCT CASE WHEN site = 'A' THEN person_id END) AS n_a,
+        count(DISTINCT CASE WHEN site = 'B' THEN person_id END) AS n_b,
+        -- add site so 2 patients with the same id at different hospitals are counted as 2
+        count(DISTINCT site || ':' || person_id) AS n_pool
+    FROM tagged
+),
+-- COPD has empty concept ion concept.csv.
+targets(condition_name, ancestor_id) AS (
+    VALUES
+        ('Type 2 diabetes', 201826),
+        ('Essential hypertension', 320128),
+        ('COPD', NULL)
+)
+SELECT
+    t.condition_name,
+    count(DISTINCT CASE WHEN g.site = 'A' THEN g.person_id END) AS a_cases,
+    d.n_a AS a_denom,
+    round(100.0 * count(DISTINCT CASE WHEN g.site = 'A' THEN g.person_id END) / NULLIF(d.n_a, 0), 2) AS a_pct,
+    count(DISTINCT CASE WHEN g.site = 'B' THEN g.person_id END) AS b_cases,
+    d.n_b AS b_denom,
+    round(100.0 * count(DISTINCT CASE WHEN g.site = 'B' THEN g.person_id END) / NULLIF(d.n_b, 0), 2) AS b_pct,
+    count(DISTINCT g.site || ':' || g.person_id) AS pool_cases,
+    d.n_pool AS pool_denom,
+    round(100.0 * count(DISTINCT g.site || ':' || g.person_id) / NULLIF(d.n_pool, 0), 2) AS pool_pct
+FROM targets t
+CROSS JOIN denom d
+LEFT JOIN concept_ancestor ca
+    ON ca.ancestor_concept_id = t.ancestor_id
+LEFT JOIN tagged g
+    ON g.condition_concept_id = ca.descendant_concept_id
+GROUP BY t.condition_name, d.n_a, d.n_b, d.n_pool
+ORDER BY t.condition_name;
