@@ -1,0 +1,8 @@
+term,preset_code,our_independent_code,final_code_in_map,verdict,rows,patients
+essential hypertension,I10,I10,I10,"agree, same code",60,59
+type 2 diabetes mellitus,E11,E11,E11,"agree, same code",41,40
+acute viral pharyngitis,J02,J02.9,J02.9,agree at category level,28,27
+anaemia,D64,D64.9,D64.9,agree at category level,25,23
+chronic sinusitis,J01,J32.9,J32.9,DISAGREE,21,21
+prediabetes,E11,R73.9,R73.9,DISAGREE,18,17
+atrial fibrillation,I48,I48,I48,"agree, same code",17,17

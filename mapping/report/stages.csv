@@ -1,0 +1,6 @@
+stage,rows,pct_of_rows,patients
+"A. Standard concept, goes to condition_occurrence",461,70.8%,347
+"B. Standard concept, goes to observation (prediabetes, pregnancy, obesity)",56,8.6%,53
+"C. ICD-10 code found, but concept_id 0 (no standard concept exists)",86,13.2%,84
+"D. No ICD-10 code at all, concept_id 0",48,7.4%,48
+concept_id 0 in total (C + D),134,20.6%,125

@@ -1,0 +1,19 @@
+icd10_code,standard_concept,distinct_terms,rows,patients,not_exact_matches,terms
+I10,Essential hypertension,6,140,126,narrower,"essential htn; essential hypertension; htn; hypertension, essential; yπέρταση; υπέρταση"
+E11,Type 2 diabetes mellitus,4,88,84,broader,"diabetes mellitus type ii; dm2; t2dm, diet controlled; type 2 diabetes mellitus"
+J45.9,Asthma,4,63,60,broader,"asthma; asthma exacerbation, moderate; childhood asthma; mild persistent asthma"
+M17.9,Osteoarthritis of knee,4,53,52,broader,bilateral knee oa; oa left knee; oa right knee; osteoarthritis of knee
+D64.9,Anemia,2,36,34,-,anaemia; anemia
+E78.5,Hyperlipidemia,2,32,32,broader,hyperlipidaemia; raised cholesterol
+R73.9,Prediabetes,2,26,24,inexact,impaired glucose tolerance; prediabetes
+J02.9,Acute viral pharyngitis,1,28,27,broader,acute viral pharyngitis
+J32.9,Chronic sinusitis,1,21,21,-,chronic sinusitis
+I48,none (concept_id 0),1,17,17,broader,atrial fibrillation
+Z34.9,Normal pregnancy,1,16,16,inexact,normal pregnancy
+M54.5,none (concept_id 0),1,15,15,-,low back pain
+E66.9,Body mass index 30+ - obesity,1,14,14,-,"obesity, bmi over 30"
+K21.9,none (concept_id 0),1,13,13,narrower,gastro-oesophageal reflux disease
+H66.9,none (concept_id 0),1,12,12,-,otitis media
+G43.0,none (concept_id 0),1,11,11,-,migraine without aura
+F32.0,none (concept_id 0),1,9,9,-,"depressive episode, mild"
+J01.9,none (concept_id 0),1,9,9,inexact,viral sinusitis
