@@ -1,0 +1,36 @@
+diff --git a/lectures/week06/etl.py b/lectures/week06/etl.py
+--- a/lectures/week06/etl.py
++++ b/lectures/week06/etl.py
+@@ -29,6 +29,7 @@
+ 
+ import argparse
+ import csv
++import glob
+ import hashlib
+ import os
+ import sqlite3
+@@ -75,9 +76,22 @@
+             yield row
+ 
+ 
++def _read_vocab_file(path):
++    with open(path, newline="", encoding="utf-8") as fh:
++        return list(csv.DictReader(fh))
++
++
+ def read_vocab(name):
+-    with open(os.path.join(VOCAB, name), newline="", encoding="utf-8") as fh:
+-        return list(csv.DictReader(fh))
++    """Rows of one vocabulary table: the Week 6 file first, then any extension files.
++
++    An extension is a folder vocab/extensions/<source>/ holding files with the SAME
++    names as the Week 6 ones (concept.csv, concept_relationship.csv, concept_ancestor.csv).
++    The Week 6 files themselves are never edited.
++    """
++    rows = _read_vocab_file(os.path.join(VOCAB, name))
++    for path in sorted(glob.glob(os.path.join(VOCAB, "extensions", "*", name))):
++        rows += _read_vocab_file(path)
++    return rows
+ 
+ 
+ def person_id_for(source_id: str) -> int:

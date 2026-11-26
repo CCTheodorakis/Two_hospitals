@@ -1,0 +1,12 @@
+group,terms,rows,pct_of_rows,patients,examples
+no ICD-10: not_a_diagnosis,3,18,2.8%,18,consent obtained; knee arthroscopy; referred to dietitian
+no ICD-10: too_vague,3,16,2.5%,16,?dm; for review; see clinic letter
+no ICD-10: negation,1,6,0.9%,6,no known asthma
+no ICD-10: free_text_other,2,8,1.2%,8,παρακολούθηση; χωρίσ ευρήματα
+"ICD-10 I48, no standard concept",1,17,2.6%,17,atrial fibrillation
+"ICD-10 M54.5, no standard concept",1,15,2.3%,15,low back pain
+"ICD-10 K21.9, no standard concept",1,13,2.0%,13,gastro-oesophageal reflux disease
+"ICD-10 H66.9, no standard concept",1,12,1.8%,12,otitis media
+"ICD-10 G43.0, no standard concept",1,11,1.7%,11,migraine without aura
+"ICD-10 F32.0, no standard concept",1,9,1.4%,9,"depressive episode, mild"
+"ICD-10 J01.9, no standard concept",1,9,1.4%,9,viral sinusitis

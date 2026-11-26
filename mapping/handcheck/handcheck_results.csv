@@ -1,0 +1,7 @@
+﻿outcome,terms,rows,patients,which_terms
+"Rescued by the rule, and right",11,113,107,"oa left knee; oa right knee; essential htn; mild persistent asthma; anemia; t2dm, diet controlled; raised cholesterol; yπέρταση; asthma exacerbation, moderate; bilateral knee oa; υπέρταση"
+"Rescued by the rule, but WRONG",0,0,0,-
+"Rescued by the rule, checker unsure",1,8,8,impaired glucose tolerance
+"Left unmapped, and right to leave",6,30,30,?dm; no known asthma; for review; see clinic letter; παρακολούθηση; χωρίσ ευρήματα
+"Left unmapped, but should have been mapped",0,0,0,-
+"Left unmapped, checker unsure",0,0,0,-

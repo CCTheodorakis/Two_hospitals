@@ -1,0 +1,4 @@
+condition,patients_exact_only,share_exact_only,patients_all_matches,share_all_matches,rows_all_matches,terms_not_exact
+Type 2 diabetes (201826),73,15.9%,84,18.3%,88,"t2dm, diet controlled"
+Essential hypertension (320128),113,24.7%,126,27.5%,140,yπέρταση; υπέρταση
+COPD,0,0.0%,0,0.0%,0,no COPD concept or term exists anywhere
