@@ -15,12 +15,20 @@ scenarios(scenario) AS (
         ('1_baseline'),
         ('2_etl_drop_unmapped'),
         ('3_etl_exclude_letters'),
+        ('4_map_drop_wider_t2dm')
 ),
 sim_rows AS (
     SELECT
         s.scenario,
         r.site,
         r.person_id,
+        CASE
+            WHEN s.scenario = '4_map_drop_wider_t2dm'
+             AND r.site = 'B'
+             AND lower(trim(r.condition_source_value)) = 't2dm, diet controlled'
+            THEN 0
+            ELSE r.condition_concept_id
+        END AS eff_concept_id
     FROM scenarios s
     JOIN raw_window r ON 1 = 1
     WHERE
@@ -38,7 +46,8 @@ denom AS (
 targets(condition_name, ancestor_id) AS (
     VALUES
         ('Type 2 diabetes', 201826),
-        ('Essential hypertension', 320128),
+        ('Hypertensive disorder (broad)', 316866),
+        ('Essential hypertension (strict)', 320128),
         ('COPD', NULL)
 )
 SELECT

@@ -20,7 +20,8 @@ denom AS (
 targets(condition_name, ancestor_id) AS (
     VALUES
         ('Type 2 diabetes', 201826),
-        ('Essential hypertension', 320128),
+        ('Hypertensive disorder (broad)', 316866),
+        ('Essential hypertension (strict)', 320128),
         ('COPD', NULL)
 )
 SELECT

@@ -1,4 +1,4 @@
--- 1. time window effect at Hospital A (filter A AS site when B loads)
+-- 1. Time window effect at Hospital A (filter to site = 'A' once B loads)
 WITH windows(win, start_dt, end_dt) AS (
     VALUES
         ('lifetime', '0000-01-01', '9999-12-31'),
@@ -7,7 +7,8 @@ WITH windows(win, start_dt, end_dt) AS (
 targets(condition_name, ancestor_id) AS (
     VALUES
         ('Type 2 diabetes', 201826),
-        ('Essential hypertension', 320128),
+        ('Hypertensive disorder (broad)', 316866),
+        ('Essential hypertension (strict)', 320128),
         ('COPD', NULL)
 ),
 denom AS (
@@ -34,7 +35,7 @@ LEFT JOIN condition_occurrence co
 GROUP BY d.win, t.condition_name, d.n_denom
 ORDER BY d.win, t.condition_name;
 
--- 2. recording setting breakdown in 2024-2025 (update A AS site when B loads)
+-- 2. Recording setting breakdown in 2024-2025 (update 'A' AS site when B loads)
 WITH tagged AS (
     SELECT
         person_id,
@@ -54,7 +55,7 @@ LEFT JOIN concept c ON c.concept_id = g.condition_type_concept_id
 GROUP BY g.site, g.condition_type_concept_id, c.concept_name
 ORDER BY g.site, n_rows DESC;
 
--- 3. unmapped source values in 2024-2025 (update A AS site when B loads)
+-- 3. Unmapped source values in 2024-2025 (update 'A' AS site when B loads)
 WITH tagged AS (
     SELECT
         condition_concept_id,
@@ -72,7 +73,7 @@ WHERE condition_concept_id = 0
 GROUP BY site, condition_source_value
 ORDER BY site, n_rows DESC;
 
--- 4. population profile, (sex and age in 2024) for Hospital A window patients
+-- 4. Population profile (sex and age in 2024) for Hospital A window patients
 WITH window_patients AS (
     SELECT DISTINCT person_id
     FROM condition_occurrence
