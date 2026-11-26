@@ -16,3 +16,11 @@ env/
 # OS files
 .DS_Store
 Thumbs.db
+
+*.db
+*.sqlite
+build/
+
+# Editors
+.idea/
+.vscode/
