@@ -1,4 +1,4 @@
--- 1. Time window effect at Hospital A (filter to site = 'A' once B loads)
+-- 1. Time window effect at Hospital A
 WITH windows(win, start_dt, end_dt) AS (
     VALUES
         ('lifetime', '0000-01-01', '9999-12-31'),
@@ -16,6 +16,7 @@ denom AS (
     FROM windows w
     LEFT JOIN condition_occurrence co
         ON co.condition_start_date BETWEEN w.start_dt AND w.end_dt
+       AND co.person_id < 1000000000000000
     GROUP BY w.win
 )
 SELECT
@@ -32,15 +33,16 @@ LEFT JOIN concept_ancestor ca
 LEFT JOIN condition_occurrence co
     ON co.condition_concept_id = ca.descendant_concept_id
    AND co.condition_start_date BETWEEN w.start_dt AND w.end_dt
+   AND co.person_id < 1000000000000000
 GROUP BY d.win, t.condition_name, d.n_denom
 ORDER BY d.win, t.condition_name;
 
--- 2. Recording setting breakdown in 2024-2025 (update 'A' AS site when B loads)
+-- 2. Recording setting breakdown in 2024-2025
 WITH tagged AS (
     SELECT
         person_id,
         condition_type_concept_id,
-        'A' AS site
+        CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
 )
@@ -55,12 +57,12 @@ LEFT JOIN concept c ON c.concept_id = g.condition_type_concept_id
 GROUP BY g.site, g.condition_type_concept_id, c.concept_name
 ORDER BY g.site, n_rows DESC;
 
--- 3. Unmapped source values in 2024-2025 (update 'A' AS site when B loads)
+-- 3. Unmapped source values in 2024-2025
 WITH tagged AS (
     SELECT
         condition_concept_id,
         condition_source_value,
-        'A' AS site
+        CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
 )
@@ -78,6 +80,7 @@ WITH window_patients AS (
     SELECT DISTINCT person_id
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
+      AND person_id < 1000000000000000
 )
 SELECT
     coalesce(c.concept_name, 'missing') AS sex,

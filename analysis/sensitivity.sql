@@ -1,12 +1,12 @@
 WITH
--- replace A with Bs site rule once B loads
+-- Site rule: B person_ids start at 10^15 (etl_b.py B_PERSON_BASE); everything below is A.
 raw_window AS (
     SELECT
         person_id,
         condition_concept_id,
         condition_type_concept_id,
         condition_source_value,
-        'A' AS site
+        CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
 ),
@@ -33,8 +33,8 @@ sim_rows AS (
     JOIN raw_window r ON 1 = 1
     WHERE
         (s.scenario != '2_etl_drop_unmapped' OR r.condition_concept_id != 0)
-        -- replace -1 with the condition_type_concept_id B will assign to letter
-        AND (s.scenario != '3_etl_exclude_letters' OR NOT (r.site = 'B' AND r.condition_type_concept_id = -1))
+        -- 2200000002 is B's letter setting type concept (etl_b.py SETTING_IDS['letter']).
+        AND (s.scenario != '3_etl_exclude_letters' OR NOT (r.site = 'B' AND r.condition_type_concept_id = 2200000002))
 ),
 denom AS (
     SELECT

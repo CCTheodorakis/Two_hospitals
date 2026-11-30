@@ -1,2 +1,3 @@
 site,rows_total,rows_unmapped,pct_rows_unmapped,patients_total,patients_unmapped
 A,107,8,7.48,100,8
+B,595,134,22.52,426,125

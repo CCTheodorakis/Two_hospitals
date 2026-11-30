@@ -1,2 +1,6 @@
 site,condition_type_concept_id,setting_name,n_rows,n_patients
 A,2000000026,EHR problem list entry,107,100
+B,2200000001,B entry recorded in: clinic,241,211
+B,2200000002,B entry recorded in: letter,129,117
+B,2200000003,B entry recorded in: ed,116,106
+B,2200000004,B entry recorded in: ward,109,98

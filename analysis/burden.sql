@@ -1,10 +1,10 @@
 WITH
--- replace A with Bs site rule once B loads
+-- Site rule: B person_ids start at 10^15 (etl_b.py B_PERSON_BASE); everything below is A.
 tagged AS (
     SELECT
         person_id,
         condition_concept_id,
-        'A' AS site
+        CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
 ),
