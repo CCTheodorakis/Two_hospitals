@@ -61,6 +61,11 @@ $PY etl/compare_b.py lectures/week06/cdm.db build/sens_window.db build/sens_noro
 step "7/8  Shared analysis (Rafail)"
 if [ -f analysis/run_all.py ]; then
   $PY analysis/run_all.py || echo "analysis/run_all.py failed: check it with Rafail"
+  # same queries on each sensitivity copy, into their own output folders
+  for name in window noroute exact icd; do
+    $PY analysis/run_all.py "build/sens_$name.db" "outputs/sens_$name" \
+      || echo "analysis on sens_$name failed: check it with Rafail"
+  done
 else
   echo "analysis/run_all.py not found, skipped"
 fi

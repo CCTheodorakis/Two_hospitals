@@ -1,0 +1,47 @@
+site,condition_source_value,n_rows
+A,444814009,5
+A,196416002,3
+B,RESP-011,28
+B,ENDO-004,18
+B,RESP-010,17
+B,CARD-060,17
+B,OBST-050,16
+B,MSK-100,15
+B,GAST-080,13
+B,ENT-042,12
+B,NEUR-070,11
+B,Mild persistent asthma,11
+B,OA left knee,10
+B,Yπέρταση,9
+B,PSYC-090,9
+B,ENT-041,9
+B,raised cholesterol,8
+B,OA right knee,8
+B,Υπέρταση,7
+B,"Asthma exacerbation, moderate",7
+B,ADMIN-01,7
+B,no known asthma,6
+B,ADMIN-02,6
+B,see clinic letter,5
+B,impaired glucose tolerance,5
+B,"T2DM, diet controlled",5
+B,PROC-200,5
+B,Bilateral knee OA,5
+B,χωρίς ευρήματα,4
+B,oa right knee,4
+B,"T2DM, DIET CONTROLLED",4
+B,?DM,4
+B,παρακολούθηση,3
+B,OA LEFT KNEE,3
+B,IMPAIRED GLUCOSE TOLERANCE,3
+B,FOR REVIEW,3
+B,"t2dm, diet controlled",2
+B,for review,2
+B,BILATERAL KNEE OA,2
+B,?dm,2
+B,ΠΑΡΑΚΟΛΟΎΘΗΣΗ,1
+B,oa left knee,1
+B,"asthma exacerbation, moderate",1
+B,RAISED CHOLESTEROL,1
+B,OA RIGHT KNEE,1
+B,MILD PERSISTENT ASTHMA,1

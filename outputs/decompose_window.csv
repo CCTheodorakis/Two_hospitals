@@ -1,9 +1,9 @@
 win,condition_name,n_cases,n_denom,pct
-2024_2025,COPD,0,100,0.0
-2024_2025,Essential hypertension (strict),30,100,30.0
-2024_2025,Hypertensive disorder (broad),37,100,37.0
-2024_2025,Type 2 diabetes,6,100,6.0
-lifetime,COPD,0,936,0.0
-lifetime,Essential hypertension (strict),376,936,40.17
-lifetime,Hypertensive disorder (broad),462,936,49.36
-lifetime,Type 2 diabetes,192,936,20.51
+2024_2025,COPD,0,131,0.0
+2024_2025,Essential hypertension (strict),30,131,22.9
+2024_2025,Hypertensive disorder (broad),37,131,28.24
+2024_2025,Type 2 diabetes,6,131,4.58
+lifetime,COPD,0,1018,0.0
+lifetime,Essential hypertension (strict),376,1018,36.94
+lifetime,Hypertensive disorder (broad),462,1018,45.38
+lifetime,Type 2 diabetes,192,1018,18.86

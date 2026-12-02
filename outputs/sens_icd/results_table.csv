@@ -1,0 +1,5 @@
+condition_name,a_cases,a_denom,a_pct,b_cases,b_denom,b_pct,pool_cases,pool_denom,pool_pct
+COPD,0,131,0.0,0,458,0.0,0,589,0.0
+Essential hypertension (strict),30,131,22.9,126,458,27.51,156,589,26.49
+Hypertensive disorder (broad),37,131,28.24,126,458,27.51,163,589,27.67
+Type 2 diabetes,6,131,4.58,100,458,21.83,106,589,18.0

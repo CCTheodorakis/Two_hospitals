@@ -11,29 +11,38 @@ targets(condition_name, ancestor_id) AS (
         ('Essential hypertension (strict)', 320128),
         ('COPD', NULL)
 ),
+-- A's problem rows from both tables, same rule as results_table.sql (A side only)
+a_rows AS (
+    SELECT person_id, condition_concept_id AS concept_id, condition_start_date AS start_date
+    FROM condition_occurrence
+    WHERE person_id < 1000000000000000
+    UNION ALL
+    SELECT person_id, observation_concept_id, observation_date
+    FROM observation
+    WHERE person_id < 1000000000000000
+      AND observation_type_concept_id = 2000000026
+),
 denom AS (
-    SELECT w.win, count(DISTINCT co.person_id) AS n_denom
+    SELECT w.win, count(DISTINCT r.person_id) AS n_denom
     FROM windows w
-    LEFT JOIN condition_occurrence co
-        ON co.condition_start_date BETWEEN w.start_dt AND w.end_dt
-       AND co.person_id < 1000000000000000
+    LEFT JOIN a_rows r
+        ON r.start_date BETWEEN w.start_dt AND w.end_dt
     GROUP BY w.win
 )
 SELECT
     d.win,
     t.condition_name,
-    count(DISTINCT co.person_id) AS n_cases,
+    count(DISTINCT r.person_id) AS n_cases,
     d.n_denom,
-    round(100.0 * count(DISTINCT co.person_id) / NULLIF(d.n_denom, 0), 2) AS pct
+    round(100.0 * count(DISTINCT r.person_id) / NULLIF(d.n_denom, 0), 2) AS pct
 FROM denom d
 JOIN windows w ON w.win = d.win
 CROSS JOIN targets t
 LEFT JOIN concept_ancestor ca
     ON ca.ancestor_concept_id = t.ancestor_id
-LEFT JOIN condition_occurrence co
-    ON co.condition_concept_id = ca.descendant_concept_id
-   AND co.condition_start_date BETWEEN w.start_dt AND w.end_dt
-   AND co.person_id < 1000000000000000
+LEFT JOIN a_rows r
+    ON r.concept_id = ca.descendant_concept_id
+   AND r.start_date BETWEEN w.start_dt AND w.end_dt
 GROUP BY d.win, t.condition_name, d.n_denom
 ORDER BY d.win, t.condition_name;
 
@@ -45,6 +54,14 @@ WITH tagged AS (
         CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
+    UNION ALL
+    SELECT
+        person_id,
+        observation_type_concept_id AS condition_type_concept_id,
+        CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
+    FROM observation
+    WHERE observation_date BETWEEN '2024-01-01' AND '2025-12-31'
+      AND (observation_type_concept_id = 2000000026 OR person_id >= 1000000000000000)
 )
 SELECT
     g.site,
@@ -65,6 +82,14 @@ WITH tagged AS (
         CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
+    UNION ALL
+    SELECT
+        observation_concept_id AS condition_concept_id,
+        observation_source_value AS condition_source_value,
+        CASE WHEN person_id >= 1000000000000000 THEN 'B' ELSE 'A' END AS site
+    FROM observation
+    WHERE observation_date BETWEEN '2024-01-01' AND '2025-12-31'
+      AND (observation_type_concept_id = 2000000026 OR person_id >= 1000000000000000)
 )
 SELECT
     site,
@@ -77,10 +102,16 @@ ORDER BY site, n_rows DESC;
 
 -- 4. Population profile (sex and age in 2024) for Hospital A window patients
 WITH window_patients AS (
-    SELECT DISTINCT person_id
+    SELECT person_id
     FROM condition_occurrence
     WHERE condition_start_date BETWEEN '2024-01-01' AND '2025-12-31'
       AND person_id < 1000000000000000
+    UNION
+    SELECT person_id
+    FROM observation
+    WHERE observation_date BETWEEN '2024-01-01' AND '2025-12-31'
+      AND person_id < 1000000000000000
+      AND observation_type_concept_id = 2000000026
 )
 SELECT
     coalesce(c.concept_name, 'missing') AS sex,

@@ -7,11 +7,12 @@ REPO = Path(__file__).resolve().parents[1]      # analysis/ sits directly under 
 HERE = REPO / "analysis"
 # default: the combined A + B database; pass another path to run on a sensitivity copy
 db_path = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "lectures" / "week06" / "cdm.db"
-out_dir = REPO / "outputs"
+# second arg = where the csvs go, so a sensitivity run does not overwrite outputs/
+out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else REPO / "outputs"
 
 if not db_path.exists():
     raise SystemExit("Database not found: %s\nBuild it first: bash run_pipeline.sh" % db_path)
-out_dir.mkdir(exist_ok=True)
+out_dir.mkdir(parents=True, exist_ok=True)
 
 
 def dump_query(cur, sql, csv_name):
