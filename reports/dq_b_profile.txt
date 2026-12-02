@@ -1,0 +1,114 @@
+﻿==========================================================================
+CHARACTERISATION
+==========================================================================
+
+Who made this, and when
+--------------------------------------------------------------------------
+  cdm_source_name            HY-489 hospital B problem list
+  cdm_source_abbreviation    HY489-B
+  cdm_holder                 CSD, University of Crete
+  source_description         Synthetic data. Hospital A: Synthea-style cohort. Hospital B: problem list, no demographics. Not real patients.
+  cdm_etl_reference          lectures/week06/etl.py + etl/etl_b.py
+  source_release_date        2026-09-01
+  cdm_release_date           2026-11-28
+  cdm_version                v5.4 (teaching subset)
+  vocabulary_version         HY-489 teaching vocabulary, built by vocab/build_vocab.py
+
+  A CDM instance with an empty cdm_source is one nobody can cite.
+
+Record counts per table
+--------------------------------------------------------------------------
+  A table with zero rows means a source that was never loaded, or a
+  domain that routed somewhere else. Both are worth explaining.
+
+  person                          458
+  observation_period              458
+  visit_occurrence                  0
+  condition_occurrence            595
+  drug_exposure                     0
+  measurement                       0
+  observation                      56
+  death                             0
+  concept                          64
+  concept_ancestor                 33
+
+Records per person
+--------------------------------------------------------------------------
+  table                     persons     mean      max   with 0
+  condition_occurrence          426      1.4        5       32
+  drug_exposure                   0      0.0        0      458
+  measurement                     0      0.0        0      458
+  observation                    53      1.1        2      405
+
+  A person with an implausible number of rows is either a data error
+  or a very unusual patient. Both are worth finding.
+
+Observed time
+--------------------------------------------------------------------------
+  periods 458, from 2024-01-02 to 2025-12-01, mean 0.2 years
+
+  This is the denominator of every rate you will compute.
+
+Concept frequency, top 10 per domain
+--------------------------------------------------------------------------
+
+  condition_occurrence
+    Essential hypertension                                        140
+    (unmapped, concept_id 0)                                      134
+    Type 2 diabetes mellitus                                       88
+    Asthma                                                         63
+    Osteoarthritis of knee                                         53
+    Anemia                                                         36
+    Hyperlipidemia                                                 32
+    Acute viral pharyngitis                                        28
+    Chronic sinusitis                                              21
+
+  drug_exposure
+
+  measurement
+
+  observation
+    Prediabetes                                                    26
+    Normal pregnancy                                               16
+    Body mass index 30+ - obesity                                  14
+
+  Read these as a clinician would. If the commonest condition in a
+  hospital is administrative, something is wrong with the mapping.
+
+Records over time
+--------------------------------------------------------------------------
+  A cliff or a step is a system migration, a coding change, or a load
+  that failed halfway. It is almost never epidemiology.
+
+  condition_occurrence
+    2024       315  ########################################
+    2025       280  ###################################
+  observation
+    2024        30  ########################################
+    2025        26  ##################################
+
+Age and sex
+--------------------------------------------------------------------------
+  unmapped                      458
+
+  80+          458  ########################################
+
+  Does this look like the population the source serves? A paediatric
+  hospital with a median age of 54 has a problem.
+
+The unmapped tail, ranked
+--------------------------------------------------------------------------
+  condition_occurrence   CARD-060               17
+  condition_occurrence   MSK-100                15
+  condition_occurrence   GAST-080               13
+  condition_occurrence   ENT-042                12
+  condition_occurrence   NEUR-070               11
+  condition_occurrence   PSYC-090                9
+  condition_occurrence   ENT-041                 9
+  condition_occurrence   ADMIN-01                7
+  condition_occurrence   no known asthma         6
+  condition_occurrence   ADMIN-02                6
+
+  This list is your mapping backlog, in priority order. Work down
+  it by frequency, not alphabetically.
+

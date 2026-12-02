@@ -1,23 +1,11 @@
 #!/usr/bin/env python3
-"""HY-489 Track 1: load hospital B's problem list into the same CDM as hospital A.
-
-    # 1. hospital A first (course code, unchanged or with the extension patch)
-    python lectures/week06/etl.py
-    # 2. then B, into the same database
-    python etl/etl_b.py
-
-    # B alone, so characterise.py can profile the site by itself
-    python etl/etl_b.py --standalone --db build/cdm_b.db
-
+"""
     # sensitivity runs, each on a COPY of the database
     python etl/etl_b.py --out build/sens_window.db --op-mode window
     python etl/etl_b.py --out build/sens_noroute.db --no-domain-routing
     python etl/etl_b.py --out build/sens_exact.db  --exact-only
     python etl/etl_b.py --out build/sens_icd.db    --prefer-source-icd10
 
-Re-running is safe: B's rows are deleted and reloaded, A's rows are never touched.
-The six ETL decisions for B are marked DECISION below and written up in
-etl/DECISIONS.md. Course code in lectures/week06 is imported, never edited.
 """
 
 from __future__ import annotations
@@ -44,22 +32,13 @@ if not (WEEK06 / "etl.py").exists():
     sys.exit("Cannot find lectures/week06/etl.py. Clone the whole repository.")
 _spec = importlib.util.spec_from_file_location("week06_etl", WEEK06 / "etl.py")
 week6 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(week6)          # course code, reused as it stands
+_spec.loader.exec_module(week6)          # course code
 
-# ------------------------------------------------------------------ constants
-
-# Id ranges. A's person_id is a 48-bit hash (< 2.9e14). B's is 10**15 plus a
-# 40-bit hash, so the two ranges are disjoint by construction.
 B_PERSON_BASE = 10 ** 15
-# A's clinical row ids are small counters (1..N, and 10,000,001+ for observations).
-# B's are 100,000,000 + the number in row_id, so a B row can be traced by its id.
 B_ROW_BASE = 100_000_000
 
 CARE_SITE_A, CARE_SITE_B = 1, 2
 
-# Setting of the entry (recorded_by), stored as a type concept. Ids from
-# 2,200,000,000 so they cannot collide with the Week 6 vocabulary (2,000,000,xxx)
-# or the ICD-10 extension (2,100,000,xxx).
 SETTING_IDS = {
     "clinic": 2_200_000_001,
     "letter": 2_200_000_002,
@@ -80,7 +59,7 @@ WINDOW = ("2024-01-01", "2025-12-31")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-# ------------------------------------------------------------------ utilities
+# ----------- utilities
 
 def normalise(text: str) -> str:
     """The mapping file's key normalisation. Must stay identical to Member A's."""
@@ -145,7 +124,7 @@ def lookup(index, local_code, local_term):
     return index.get((code, term)) if code else index.get((term, term))
 
 
-# ------------------------------------------------------------------- database
+# ------------------------------------------------- database---------------
 
 def build_standalone(path: Path):
     """A fresh CDM holding only the vocabulary, for profiling B by itself."""
@@ -176,13 +155,11 @@ def build_standalone(path: Path):
 
 
 def purge_b(con):
-    """Make re-runs safe: remove only what an earlier B load wrote."""
     for table in ("person", "observation_period", "condition_occurrence", "observation"):
         con.execute("DELETE FROM %s WHERE person_id >= ?" % table, (B_PERSON_BASE,))
 
 
 def add_site_support(con):
-    """The Week 6 schema has no care_site. Add it, and person.care_site_id."""
     con.execute("""CREATE TABLE IF NOT EXISTS care_site (
         care_site_id                INTEGER PRIMARY KEY,
         care_site_name              TEXT,
@@ -210,10 +187,6 @@ def add_setting_concepts(con):
 
 
 def load_extensions(con):
-    """Add vocab/extensions/*/ rows (ICD-10 etc.) that the database does not have yet.
-
-    Idempotent: harmless if the extension patch already loaded them with hospital A.
-    """
     known_c = {r[0] for r in con.execute("SELECT concept_id FROM concept")}
     known_r = set(con.execute(
         "SELECT concept_id_1, concept_id_2, relationship_id FROM concept_relationship"))
@@ -266,7 +239,7 @@ def _rows(path: Path):
         return list(csv.DictReader(fh))
 
 
-# ------------------------------------------------------------------- the load
+# ------------------- the load-----------------------
 
 def run(con, args):
     purge_b(con)
@@ -328,11 +301,9 @@ def run(con, args):
 
         code = (r.get("local_code") or "").strip()
         term = (r.get("local_term") or "").strip()
-        src_value = code or term                      # what the source said
+        src_value = code or term
         m = lookup(index, code, term)
         if m is None:
-            # A lookup MISS is different from a row mapped to 0: it means the
-            # mapping file does not cover this row at all. Reported, and fatal.
             misses[(code, term)] += 1
             target = source_concept = 0
             match = "no map row"
@@ -341,13 +312,13 @@ def run(con, args):
             source_concept = int(m["icd10_concept_id"] or 0)
             match = m["match_type"]
             if args.exact_only and match != "exact":
-                target = 0                            # sensitivity: exact matches only
+                target = 0
         by_match[match] += 1
         icd = (r.get("icd10_source") or "").strip().upper()
         if args.prefer_source_icd10 and icd:
             icd_cid = icd_by_code.get(icd)
             if icd_cid:
-                new_target = icd_maps.get(icd_cid, 0)     # 0 when that ICD-10 has no Maps to
+                new_target = icd_maps.get(icd_cid, 0)# 0 when that ICD-10 has no Maps to
                 if new_target != target:
                     count["icd route changed the standard concept"] += 1
                 target, source_concept = new_target, icd_cid
@@ -387,7 +358,6 @@ def run(con, args):
         print("Fix the mapping file or pass --allow-misses.")
         sys.exit(1)
 
-    # ---- person, observation_period, care_site link
     con.executemany(
         "INSERT INTO person (person_id, gender_concept_id, year_of_birth, month_of_birth, "
         "day_of_birth, race_concept_id, ethnicity_concept_id, person_source_value, "
@@ -413,7 +383,6 @@ def run(con, args):
         sys.exit("Row accounting failed: %d in, %d loaded, %d skipped"
                  % (count["rows in"], loaded, sum(skipped.values())))
 
-    # ---- cdm_source describes this database, so it must say what is in it
     con.execute("DELETE FROM cdm_source")
     name = ("HY-489 hospital B problem list" if args.standalone
             else "HY-489 two-hospital CDM (A + B)")

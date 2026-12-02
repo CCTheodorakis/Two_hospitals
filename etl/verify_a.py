@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Is hospital A exactly as the Week 6 ETL left it, after B has been loaded?
-
-    python etl/verify_a.py                      # lectures/week06/cdm.db
-    python etl/verify_a.py build/sens_icd.db
-
-Compares the A side of every table with the baseline printed by the Week 6 load
-report on 28 November 2026. Exit code 0 = unchanged, 1 = something moved.
-"""
 
 from __future__ import annotations
 

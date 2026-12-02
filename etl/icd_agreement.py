@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""How well does our mapping agree with the ICD-10 codes hospital B already carries?
-
-    python etl/icd_agreement.py                  # lectures/week06/cdm.db
-    python etl/icd_agreement.py --db build/cdm_b.db
-
-For the 210 rows that carry an ICD-10 code, compare it with the ICD-10 concept our
-mapping attached. "Different code" is not the same as "wrong": the sending system
-may record a category (J02) where the official map is more specific (J02.9).
-Also splits the unmapped tail into its two causes.
-"""
 
 from __future__ import annotations
 

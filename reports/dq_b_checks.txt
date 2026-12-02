@@ -1,0 +1,61 @@
+﻿==========================================================================
+DATA QUALITY CHECKS
+==========================================================================
+category       kind          check                                 failing       
+--------------------------------------------------------------------------------
+
+conformance    verification  condition_occurrence concept exists         0   pass
+conformance    verification  condition_occurrence person exists          0   pass
+conformance    verification  condition_occurrence date is a date         0   pass
+conformance    verification  drug_exposure concept exists                0   pass
+conformance    verification  drug_exposure person exists                 0   pass
+conformance    verification  drug_exposure date is a date                0   pass
+conformance    verification  measurement concept exists                  0   pass
+conformance    verification  measurement person exists                   0   pass
+conformance    verification  measurement date is a date                  0   pass
+conformance    verification  observation concept exists                  0   pass
+conformance    verification  observation person exists                   0   pass
+conformance    verification  observation date is a date                  0   pass
+conformance    verification  person gender is mapped                   458   FAIL
+                                                 gender_concept_id 0 means the source value did not map
+
+completeness   verification  person is not empty                         0   pass
+completeness   verification  observation_period is not empty             0   pass
+completeness   verification  every person is observed                    0   pass
+completeness   verification  measurements have a unit                    0   pass
+completeness   verification  conditions have a visit                   595   FAIL
+                                                 a row with no visit has lost the context it happened in
+completeness   validation    condition_occurrence unmapped under       134   FAIL
+                                                 134 of 595 rows (22.5%) did not map
+completeness   validation    drug_exposure unmapped under 20%            0   pass
+completeness   validation    measurement unmapped under 20%              0   pass
+completeness   validation    observation unmapped under 20%              0   pass
+
+plausibility   verification  condition_occurrence not before birt        0   pass
+plausibility   verification  condition_occurrence not after death        0   pass
+plausibility   verification  condition_occurrence not in the futu        0   pass
+plausibility   validation    condition_occurrence within observat        0   pass
+plausibility   verification  drug_exposure not before birth              0   pass
+plausibility   verification  drug_exposure not after death               0   pass
+plausibility   verification  drug_exposure not in the future             0   pass
+plausibility   validation    drug_exposure within observation            0   pass
+plausibility   verification  measurement not before birth                0   pass
+plausibility   verification  measurement not after death                 0   pass
+plausibility   verification  measurement not in the future               0   pass
+plausibility   validation    measurement within observation              0   pass
+plausibility   verification  observation not before birth                0   pass
+plausibility   verification  observation not after death                 0   pass
+plausibility   verification  observation not in the future               0   pass
+plausibility   validation    observation within observation              0   pass
+plausibility   verification  observation period is ordered               0   pass
+plausibility   verification  visit is ordered                            0   pass
+plausibility   validation    systolic BP in range                        0   pass
+plausibility   validation    body weight in range                        0   pass
+plausibility   validation    age at death is plausible                   0   pass
+
+--------------------------------------------------------------------------------
+43 checks, 3 failing.
+
+A failing check is not a reason to stop. It is a reason to find out
+which ETL decision produced it, and either fix the ETL or write the
+failure down where the next analyst will see it.

@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Quick look: how many B patients carry each target condition, in one or more databases.
-
-    python etl/compare_b.py lectures/week06/cdm.db build/sens_icd.db
-
-This is NOT the official analysis (that is the shared SQL query in analysis/).
-It only shows how far a sensitivity run moves B's counts. Descendants count,
-through concept_ancestor, and patients are counted once however many rows or
-settings they appear in.
-"""
-
 from __future__ import annotations
 
 import sqlite3
@@ -19,13 +9,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import etl_b
 
 B = etl_b.B_PERSON_BASE
-# standard concept ids; COPD has no concept in the vocabulary, so it is absent
 TARGETS = {
     "type 2 diabetes": 201826,
     "essential hypertension": 320128,
     "asthma": 2100000101,
 }
-
 
 def main():
     if len(sys.argv) < 2:

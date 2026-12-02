@@ -1,9 +1,16 @@
 import csv
 import sqlite3
+import sys
 from pathlib import Path
 
-db_path = Path("cdm.db")
-out_dir = Path("outputs")
+REPO = Path(__file__).resolve().parents[1]      # analysis/ sits directly under the repo root
+HERE = REPO / "analysis"
+# default: the combined A + B database; pass another path to run on a sensitivity copy
+db_path = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "lectures" / "week06" / "cdm.db"
+out_dir = REPO / "outputs"
+
+if not db_path.exists():
+    raise SystemExit("Database not found: %s\nBuild it first: bash run_pipeline.sh" % db_path)
 out_dir.mkdir(exist_ok=True)
 
 
@@ -20,28 +27,14 @@ def dump_query(cur, sql, csv_name):
 con = sqlite3.connect(db_path)
 cur = con.cursor()
 
-dump_query(
-    cur,
-    Path("analysis/results_table.sql").read_text(encoding="utf-8"),
-    "results_table.csv",
-)
-dump_query(
-    cur,
-    Path("analysis/unmapped.sql").read_text(encoding="utf-8"),
-    "unmapped.csv",
-)
-dump_query(
-    cur,
-    Path("analysis/sensitivity.sql").read_text(encoding="utf-8"),
-    "sensitivity.csv",
-)
+dump_query(cur, (HERE / "results_table.sql").read_text(encoding="utf-8"), "results_table.csv")
+dump_query(cur, (HERE / "unmapped.sql").read_text(encoding="utf-8"), "unmapped.csv")
+dump_query(cur, (HERE / "sensitivity.sql").read_text(encoding="utf-8"), "sensitivity.csv")
 
 # decompose.sql has 4 SELECT statements separated by ;
 decomp_parts = [
     s.strip()
-    for s in Path("analysis/decompose.sql")
-    .read_text(encoding="utf-8")
-    .split(";")
+    for s in (HERE / "decompose.sql").read_text(encoding="utf-8").split(";")
     if s.strip()
 ]
 decomp_names = [
@@ -50,7 +43,11 @@ decomp_names = [
     "decompose_unmapped.csv",
     "decompose_population.csv",
 ]
+# zip() would silently drop a query if a comment contained a stray ;
+assert len(decomp_parts) == len(decomp_names), (
+    "decompose.sql has %d statements, expected %d" % (len(decomp_parts), len(decomp_names)))
 for sql, name in zip(decomp_parts, decomp_names):
     dump_query(cur, sql, name)
 
 con.close()
+print("wrote results to %s from %s" % (out_dir, db_path))

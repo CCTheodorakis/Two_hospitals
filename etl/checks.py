@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Checks the Week 6 characterise.py does not make for a SECOND site.
-
-    python etl/checks.py                       # lectures/week06/cdm.db (A + B)
-    python etl/checks.py --db build/cdm_b.db   # B on its own
-
-The Week 6 checks compare dates with birth and death, expect a visit on every
-condition and expect a mapped gender. None of that can be evaluated at hospital
-B, which has no birth dates, no visits and no sex. Those checks pass or fail for
-the wrong reason there, so this file says what is true instead.
-
-status: pass / FAIL = a check with a threshold; info = a number to report.
-"""
 
 from __future__ import annotations
 
