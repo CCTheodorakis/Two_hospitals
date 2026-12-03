@@ -35,7 +35,7 @@ from pathlib import Path
 # All paths come from paths.py, so these scripts run in the course repo and in the team repo.
 from paths import CONCEPT_MAP, LAB3, MAP, REPORT as OUT, ROOT, VEXT, W6
 
-# The two conditions of our question that B can answer (COPD has no concept anywhere: it is 0).
+# COPD cannot be measured because the supplied vocabulary has no target concept.
 T2D = 201826        # Type 2 diabetes mellitus
 HTN_STRICT = 320128  # Essential hypertension
 HTN_BROAD = 316866   # Hypertensive disorder (the parent). B never maps to it, see section 3.
@@ -233,9 +233,10 @@ def main():
                         "patients_all_matches": pa, "share_all_matches": f"{100 * pa / N_PAT:.1f}%",
                         "rows_all_matches": na,
                         "terms_not_exact": "; ".join(sorted({r["term"] for r in every if r["match"] != "exact"})) or "-"})
-    preview.append({"condition": "COPD", "patients_exact_only": 0, "share_exact_only": "0.0%",
-                    "patients_all_matches": 0, "share_all_matches": "0.0%", "rows_all_matches": 0,
-                    "terms_not_exact": "no COPD concept or term exists anywhere"})
+    preview.append({"condition": "COPD", "patients_exact_only": "not measurable",
+                    "share_exact_only": "not measurable", "patients_all_matches": "not measurable",
+                    "share_all_matches": "not measurable", "rows_all_matches": "not measurable",
+                    "terms_not_exact": "target concept absent from supplied vocabulary; this is not evidence of zero cases"})
     write_csv("question_preview_B.csv",
               ["condition", "patients_exact_only", "share_exact_only", "patients_all_matches",
                "share_all_matches", "rows_all_matches", "terms_not_exact"], preview)
@@ -244,6 +245,8 @@ def main():
               "restriction at A are Declan's work.\n")
     md.append(md_table(["condition", "patients_exact_only", "share_exact_only", "patients_all_matches",
                         "share_all_matches", "rows_all_matches", "terms_not_exact"], preview) + "\n")
+    md.append("The COPD row is **not measurable**, not zero: the supplied vocabulary has no COPD target "
+              "concept, so these data cannot support a COPD prevalence estimate.\n")
     md.append("- B has **no rows on 316866** (hypertensive disorder): its `htn` rows were mapped to essential "
               "hypertension. So at B the broad and the strict hypertension counts are identical by "
               "construction; they only differ at hospital A. Say this next to the numbers.\n")
@@ -314,7 +317,10 @@ def main():
         print(f"  {s['stage'][:70]:70} {s['rows']:4d} rows {s['pct_of_rows']:>6}  {s['patients']:4d} patients")
     print(f"patients with every row on concept_id 0: {len(only_zero)};  observation-only patients: {len(only_obs)}")
     for p in preview:
-        print(f"  {p['condition'][:34]:34} exact-only {p['patients_exact_only']:3d} pts, all matches {p['patients_all_matches']:3d} pts")
+        if isinstance(p["patients_exact_only"], int):
+            print(f"  {p['condition'][:34]:34} exact-only {p['patients_exact_only']:3d} pts, all matches {p['patients_all_matches']:3d} pts")
+        else:
+            print(f"  {p['condition'][:34]:34} not measurable: {p['terms_not_exact']}")
     for s in sum_rows:
         print(f"  presets {s['verdict']:26} {s['rows']:4d} rows ({s['pct_of_210']})")
     print(f"wrote {OUT}")

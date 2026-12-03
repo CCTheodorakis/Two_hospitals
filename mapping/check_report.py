@@ -110,6 +110,13 @@ for name, exact_terms, other_terms in (("Type 2 diabetes (201826)", T2D_EXACT, T
     got = (int(prev.loc[name, "patients_exact_only"]), int(prev.loc[name, "patients_all_matches"]))
     check(f"{name}: patients (exact only, all matches) match the report", got == (pe, pa),
           f"report {got} vs recomputed {(pe, pa)}")
+copd = prev.loc["COPD"]
+check("COPD is not reported as zero without a target concept",
+      all(str(copd[column]) == "not measurable" for column in
+          ("patients_exact_only", "share_exact_only", "patients_all_matches",
+           "share_all_matches", "rows_all_matches"))
+      and "target concept absent" in str(copd["terms_not_exact"]),
+      f"report row {copd.to_dict()}")
 # The 'other' terms really are the non-exact ones in the Lab 3 map, and nothing else is on these concepts.
 check("diabetes and hypertension 'other' terms are exactly the non-exact matches",
       set(df[df["term"].isin(T2D_EXACT | T2D_OTHER | HTN_EXACT | HTN_OTHER)

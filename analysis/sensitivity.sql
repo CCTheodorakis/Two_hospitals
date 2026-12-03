@@ -54,19 +54,22 @@ denom AS (
     FROM sim_rows
     GROUP BY scenario
 ),
-targets(condition_name, ancestor_id) AS (
+targets(condition_name, ancestor_id, result_status) AS (
     VALUES
-        ('Type 2 diabetes', 201826),
-        ('Hypertensive disorder (broad)', 316866),
-        ('Essential hypertension (strict)', 320128),
-        ('COPD', NULL)
+        ('Type 2 diabetes', 201826, 'measurable'),
+        ('Hypertensive disorder (broad)', 316866, 'measurable'),
+        ('Essential hypertension (strict)', 320128, 'measurable'),
+        ('COPD', NULL, 'not measurable: target concept absent from supplied vocabulary')
 )
 SELECT
     d.scenario,
     t.condition_name,
-    count(DISTINCT sr.site || ':' || sr.person_id) AS pool_cases,
+    t.result_status,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE count(DISTINCT sr.site || ':' || sr.person_id) END AS pool_cases,
     d.pool_denom,
-    round(100.0 * count(DISTINCT sr.site || ':' || sr.person_id) / NULLIF(d.pool_denom, 0), 2) AS pool_pct
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE round(100.0 * count(DISTINCT sr.site || ':' || sr.person_id) / NULLIF(d.pool_denom, 0), 2) END AS pool_pct
 FROM denom d
 CROSS JOIN targets t
 LEFT JOIN concept_ancestor ca

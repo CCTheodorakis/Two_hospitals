@@ -28,25 +28,32 @@ denom AS (
         count(DISTINCT site || ':' || person_id) AS n_pool
     FROM tagged
 ),
--- COPD has empty concept ion concept.csv.
-targets(condition_name, ancestor_id) AS (
+-- COPD is not measurable because the supplied vocabulary has no target concept.
+targets(condition_name, ancestor_id, result_status) AS (
     VALUES
-        ('Type 2 diabetes', 201826),
-        ('Hypertensive disorder (broad)', 316866),
-        ('Essential hypertension (strict)', 320128),
-        ('COPD', NULL)
+        ('Type 2 diabetes', 201826, 'measurable'),
+        ('Hypertensive disorder (broad)', 316866, 'measurable'),
+        ('Essential hypertension (strict)', 320128, 'measurable'),
+        ('COPD', NULL, 'not measurable: target concept absent from supplied vocabulary')
 )
 SELECT
     t.condition_name,
-    count(DISTINCT CASE WHEN g.site = 'A' THEN g.person_id END) AS a_cases,
+    t.result_status,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE count(DISTINCT CASE WHEN g.site = 'A' THEN g.person_id END) END AS a_cases,
     d.n_a AS a_denom,
-    round(100.0 * count(DISTINCT CASE WHEN g.site = 'A' THEN g.person_id END) / NULLIF(d.n_a, 0), 2) AS a_pct,
-    count(DISTINCT CASE WHEN g.site = 'B' THEN g.person_id END) AS b_cases,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE round(100.0 * count(DISTINCT CASE WHEN g.site = 'A' THEN g.person_id END) / NULLIF(d.n_a, 0), 2) END AS a_pct,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE count(DISTINCT CASE WHEN g.site = 'B' THEN g.person_id END) END AS b_cases,
     d.n_b AS b_denom,
-    round(100.0 * count(DISTINCT CASE WHEN g.site = 'B' THEN g.person_id END) / NULLIF(d.n_b, 0), 2) AS b_pct,
-    count(DISTINCT g.site || ':' || g.person_id) AS pool_cases,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE round(100.0 * count(DISTINCT CASE WHEN g.site = 'B' THEN g.person_id END) / NULLIF(d.n_b, 0), 2) END AS b_pct,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE count(DISTINCT g.site || ':' || g.person_id) END AS pool_cases,
     d.n_pool AS pool_denom,
-    round(100.0 * count(DISTINCT g.site || ':' || g.person_id) / NULLIF(d.n_pool, 0), 2) AS pool_pct
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE round(100.0 * count(DISTINCT g.site || ':' || g.person_id) / NULLIF(d.n_pool, 0), 2) END AS pool_pct
 FROM targets t
 CROSS JOIN denom d
 LEFT JOIN concept_ancestor ca

@@ -57,7 +57,9 @@ This is only B, and only what the mapping allows. The pooled figure and the wind
 |---|---|---|---|---|---|---|
 | Type 2 diabetes (201826) | 73 | 15.9% | 84 | 18.3% | 88 | t2dm, diet controlled |
 | Essential hypertension (320128) | 113 | 24.7% | 126 | 27.5% | 140 | yπέρταση; υπέρταση |
-| COPD | 0 | 0.0% | 0 | 0.0% | 0 | no COPD concept or term exists anywhere |
+| COPD | not measurable | not measurable | not measurable | not measurable | not measurable | target concept absent from supplied vocabulary; this is not evidence of zero cases |
+
+The COPD row is **not measurable**, not zero: the supplied vocabulary has no COPD target concept, so these data cannot support a COPD prevalence estimate.
 
 - B has **no rows on 316866** (hypertensive disorder): its `htn` rows were mapped to essential hypertension. So at B the broad and the strict hypertension counts are identical by construction; they only differ at hospital A. Say this next to the numbers.
 
