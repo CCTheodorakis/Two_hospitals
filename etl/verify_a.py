@@ -6,7 +6,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-B_PERSON_BASE = 10 ** 15          # same constant as etl_b.py
+B_PERSON_BASE = 10 ** 15    # same constant as etl_b.py
 
 BASELINE = {
     "person": 1174,

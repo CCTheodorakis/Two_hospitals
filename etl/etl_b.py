@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#Christos theodorakis 
 """
     # sensitivity runs, each on a COPY of the database
     python etl/etl_b.py --out build/sens_window.db --op-mode window
@@ -49,10 +49,10 @@ SETTING_UNKNOWN = 2_200_000_099
 SETTING_CONCEPTS = [(cid, "B entry recorded in: " + key, key) for key, cid in SETTING_IDS.items()]
 SETTING_CONCEPTS.append((SETTING_UNKNOWN, "B entry recorded in: unknown setting", "unknown"))
 
-# DECISION 1 (unknown demographics). The schema says year_of_birth NOT NULL and
+# DECISION1 (unknown demographics). The schema says year_of_birth NOT NULL and
 # B has none. 0 is not a year anyone was born in, so it can never be mistaken
-# for data. Never use a plausible value. Anything that computes age must
-# filter year_of_birth > 0.
+# for datta. Never use a plausible value. Anything that comptes age must
+# filter year_of_birth> 0.
 UNKNOWN_YEAR_OF_BIRTH = 0
 
 WINDOW = ("2024-01-01", "2025-12-31")
@@ -341,7 +341,6 @@ def run(con, args):
         if not (WINDOW[0] <= when <= WINDOW[1]):
             count["outside 2024-2025"] += 1
 
-        # Routing by the DOMAIN of the mapped concept, as hospital A does.
         to_observation = (not args.no_domain_routing) and domain.get(target) == "Observation"
         if to_observation:
             obs_rows.append((rid, pid, target, when, setting, None, None, None, None, None,
