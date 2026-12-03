@@ -31,6 +31,8 @@ cur = con.cursor()
 dump_query(cur, (HERE / "results_table.sql").read_text(encoding="utf-8"), "results_table.csv")
 dump_query(cur, (HERE / "unmapped.sql").read_text(encoding="utf-8"), "unmapped.csv")
 dump_query(cur, (HERE / "sensitivity.sql").read_text(encoding="utf-8"), "sensitivity.csv")
+dump_query(cur, (HERE / "mapping_comparison.sql").read_text(encoding="utf-8"),
+           "mapping_comparison.csv")
 
 # decompose.sql has 4 SELECT statements separated by ;
 decomp_parts = [

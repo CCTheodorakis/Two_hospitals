@@ -1,7 +1,6 @@
-# Rebuilds every number of the project, from the repository root.
-#   Docker:  docker compose exec -w /work jupyter bash run_pipeline.sh
-#   Local:   bash run_pipeline.sh
-# Stops if hospital A changes after B is loaded (verify_a.py is a gate).
+# Rebuilds every nmber of the project, from the repository root.
+# Stops if hospital A changes after B is loaded.
+#christos theodorakis
 
 set -euo pipefail
 
