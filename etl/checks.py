@@ -13,7 +13,6 @@ import etl_b                                    # constants, so they cannot drif
 
 B = etl_b.B_PERSON_BASE
 
-
 def scalar(con, sql, *params):
     return con.execute(sql, params).fetchone()[0]
 
@@ -45,7 +44,7 @@ def main():
     n_cond = scalar(con, "SELECT count(*) FROM condition_occurrence WHERE person_id >= ?", B)
     n_obs = scalar(con, "SELECT count(*) FROM observation WHERE person_id >= ?", B)
 
-    # ---- own checks that matter for a second site --------------------------
+    # ---- own checks that matter for a second site -------------------------
     check("site", "id ranges of A and B do not overlap",
           scalar(con, "SELECT count(*) FROM person WHERE (care_site_id = 2 AND person_id < ?) "
                       "OR (care_site_id = 1 AND person_id >= ?)", B, B))
@@ -66,18 +65,31 @@ def main():
                         "AND (observation_source_value IS NULL OR observation_source_value = '')", B))
     zero = scalar(con, "SELECT count(*) FROM condition_occurrence WHERE person_id >= ? "
                        "AND condition_concept_id = 0", B)
-    share = zero / n_cond if n_cond else 0.0
-    check("completeness", "B conditions unmapped under 20%% (is %.1f%%)" % (100 * share),
+    zero += scalar(con, "SELECT count(*) FROM observation WHERE person_id >= ? "
+                        "AND observation_concept_id = 0", B)
+    share = zero / n_src if n_src else 0.0
+    check("completeness", "B source rows unmapped under 20% (see ratio below)",
           zero if share >= 0.20 else 0)
 
-    # ---- numbers to report, not thresholds ---------------------------------
+    # ---- numbers to report, not thresholds ---
     info("A persons / B persons", "%d / %d" % (
         scalar(con, "SELECT count(*) FROM person WHERE person_id < ?", B), n_b))
     info("B rows with concept_id 0", zero)
-    info("B patients whose EVERY row is unmapped", scalar(con, """
-        SELECT count(*) FROM (SELECT person_id FROM condition_occurrence
-          WHERE person_id >= ? GROUP BY person_id
-          HAVING sum(condition_concept_id <> 0) = 0)""", B))
+    info("B unmapped source rows / source rows",
+         "%d / %d (%.1f%%)" % (zero, n_src, 100 * share))
+    info("B patients whose EVERY source row is unmapped", scalar(con, """
+        SELECT count(*) FROM (
+          SELECT person_id
+          FROM (
+            SELECT person_id, condition_concept_id AS concept_id
+            FROM condition_occurrence WHERE person_id >= ?
+            UNION ALL
+            SELECT person_id, observation_concept_id AS concept_id
+            FROM observation WHERE person_id >= ?
+          )
+          GROUP BY person_id
+          HAVING sum(concept_id <> 0) = 0
+        )""", B, B))
     info("B persons with unknown sex AND year of birth", scalar(con,
          "SELECT count(*) FROM person WHERE person_id >= ? AND gender_concept_id = 0 "
          "AND year_of_birth = ?", B, etl_b.UNKNOWN_YEAR_OF_BIRTH))
