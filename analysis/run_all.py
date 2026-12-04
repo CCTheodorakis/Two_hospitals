@@ -1,4 +1,5 @@
 import csv
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -28,13 +29,30 @@ def dump_query(cur, sql, csv_name):
 con = sqlite3.connect(db_path)
 cur = con.cursor()
 
+# the mapping file is a CSV, not a CDM table; the free-text decomposition
+# needs its coded/free-text label and equivalence. Normalise the key the same
+# way etl_b.py does, because B keeps the source's case and spacing.
+def norm(text):
+    return re.sub(r"\s+", " ", text or "").strip().casefold()
+
+con.create_function("norm", 1, norm)
+cur.execute("DROP TABLE IF EXISTS temp.b_map")
+cur.execute("CREATE TEMP TABLE b_map (source_code TEXT, source_vocabulary_id TEXT, "
+            "match_type TEXT, equivalence TEXT)")
+with (REPO / "vocab" / "source_to_concept_map.csv").open(encoding="utf-8-sig", newline="") as f:
+    map_rows = {
+        (norm(r["source_code"]), r["source_vocabulary_id"], r["match_type"], r["equivalence"])
+        for r in csv.DictReader(f)
+    }
+cur.executemany("INSERT INTO b_map VALUES (?,?,?,?)", sorted(map_rows))
+
 dump_query(cur, (HERE / "results_table.sql").read_text(encoding="utf-8"), "results_table.csv")
 dump_query(cur, (HERE / "unmapped.sql").read_text(encoding="utf-8"), "unmapped.csv")
 dump_query(cur, (HERE / "sensitivity.sql").read_text(encoding="utf-8"), "sensitivity.csv")
 dump_query(cur, (HERE / "mapping_comparison.sql").read_text(encoding="utf-8"),
            "mapping_comparison.csv")
 
-# decompose.sql has 4 SELECT statements separated by ;
+# decompose.sql has 5 SELECT statements separated by ;
 decomp_parts = [
     s.strip()
     for s in (HERE / "decompose.sql").read_text(encoding="utf-8").split(";")
@@ -45,6 +63,7 @@ decomp_names = [
     "decompose_setting.csv",
     "decompose_unmapped.csv",
     "decompose_population.csv",
+    "decompose_free_text.csv",
 ]
 # zip() would silently drop a query if a comment contained a stray ;
 assert len(decomp_parts) == len(decomp_names), (
