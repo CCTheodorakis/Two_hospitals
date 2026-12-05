@@ -4,8 +4,8 @@ Owner: Member A (Λελεδάκης Γεώργιος, csd4825). Every number bel
 `python mapping/r2_label.py` (after `bash run_pipeline.sh`) writes `mapping/report/r2_label.csv` and
 `mapping/report/r2_label.md`, and the mapping numbers come from `mapping/report/mapping_report.md`.
 
-<!-- DRAFT. To check before submitting: (1) the lettering of Article 53(1) against the Regulation text and the
-Week 11 slides, (2) the wording of the Article 77 and 78 items against the Week 11 slides. -->
+<!-- DRAFT. Article 53(1) and 53(2) were checked against the Regulation text. Still to check before submitting:
+the wording of the Article 77 and 78 items against the Week 11 slides, and the Article 68 deadlines in section 3. -->
 
 ## 1. The dataset description (Article 77)
 
@@ -103,9 +103,13 @@ becomes visible, and it could only be measured because we had an independent cod
 ## 3. The permit paragraph (Articles 53 and 68)
 
 **Purpose.** The question is the share of patients with type 2 diabetes, hypertension or COPD at each hospital and
-pooled. That is a use for public-health and policy purposes and for statistics, and arguably for scientific
-research (Article 53(1)). It is not one of the prohibited uses of Article 53(2): there is no decision about an
-individual, no advertising and no re-identification.
+pooled, asked for the regional health authority of Crete. That fits three purposes of Article 53(1): (a) public
+health, because it is surveillance of the burden of chronic disease; (b) policymaking and regulatory activities to
+support a public sector body, because the authority wants one regional figure; and (c) statistics related to the
+health sector. Article 53(2) reserves purposes (a), (b) and (c) for public sector bodies, including where a third
+party processes the data on their behalf. The authority is a public sector body and we would work for it, so the
+route is open. A purpose of scientific research under (e) would be the fallback if the work were done for a
+university and not for the authority. The result is an aggregate count and decides nothing about an individual.
 
 **What would be asked for.** A permit under Article 68, on an application under Article 67, for the pseudonymised
 problem-list data of the two hospitals for 2024 to 2025, processed only inside a secure processing environment.
