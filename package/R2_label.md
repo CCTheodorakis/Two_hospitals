@@ -81,6 +81,11 @@ their demographics, and would not learn that an age-adjusted or sex-specific com
 possible at A. The pooled prevalence figures need the same caution: they mix a population with known
 demographics and one with none.
 
+**How the label connects to the question.** Our question depends on one correctness decision: whether a broader
+match counts as the condition. At B the only broader match to type 2 diabetes is "t2dm, diet controlled", and
+including it moves the pooled figure by 11 patients (1.87 percentage points). The correctness grade of B (C) says
+how much of the data rests on mappings like this one: 517 of 651 rows reach a standard concept, and 134 do not.
+
 **What the label does not show.** The label scores what is in the CDM. It does not show that 7 different ICD-10
 codes (7 terms) end on concept 0, so a researcher cannot tell them apart without the source value; that is in
 the mapping report. It does not show that COPD cannot be measured at all, because the supplied vocabulary has
@@ -102,11 +107,13 @@ becomes visible, and it could only be measured because we had an independent cod
 
 ## 3. The permit paragraph (Articles 53 and 68)
 
-**Purpose.** The question is the share of patients with type 2 diabetes, hypertension or COPD at each hospital and
-pooled, asked for the regional health authority of Crete. That fits three purposes of Article 53(1): (a) public
-health, because it is surveillance of the burden of chronic disease; (b) policymaking and regulatory activities to
-support a public sector body, because the authority wants one regional figure; and (c) statistics related to the
-health sector. Article 53(2) reserves purposes (a), (b) and (c) for public sector bodies, including where a third
+**Purpose.** The question is how much allowing broader mappings at hospital B changes the pooled prevalence of
+type 2 diabetes, compared with exact matches only (13.41% exact only against 15.28% with the broader match, a
+change of 11 patients and 1.87 percentage points), asked for the regional health authority of Crete, which wants
+one regional figure. That fits three purposes of Article 53(1): (a) public health, because it measures the
+burden of a chronic disease; (b) policymaking and regulatory activities to support a public sector body, because
+the authority needs to know how far its regional figure depends on a coding choice; and (c) statistics related to
+the health sector. Article 53(2) reserves purposes (a), (b) and (c) for public sector bodies, including where a third
 party processes the data on their behalf. The authority is a public sector body and we would work for it, so the
 route is open. A purpose of scientific research under (e) would be the fallback if the work were done for a
 university and not for the authority. The result is an aggregate count and decides nothing about an individual.
@@ -124,5 +131,5 @@ months to make it available. For a one-year project the permit and the data can 
 so the application has to be the first thing started.
 
 **Two honest limits.** The data here are synthetic, so no real permit exists and none should be requested (the
-rule of Week 11). And the COPD result cannot be produced even with a permit, because it needs a vocabulary that
-includes a COPD concept: that is a gap in the data model, not in the permit.
+rule of Week 11). And COPD, which was in our first version of the question, cannot be measured even with a permit,
+because it needs a vocabulary that includes a COPD concept: that is a gap in the data model, not in the permit.
