@@ -1,1 +1,1 @@
-- **Member C (Declan):** Wrote the SQL scripts (`analysis/`), generated the output CSVs (`outputs/`), and wrote R3. Used Gemini when stuck to fix issues and to check the July 2026 Digital Omnibus timeline changes for R3.
+- **Member C (Declan):** Wrote the SQL scripts (`analysis/`), generated the output CSVs (`outputs/`), wrote R3 and R4. Used Gemini when stuck to fix issues and to check the July 2026 Digital Omnibus timeline changes for R3.
