@@ -4,12 +4,12 @@ WITH windows(win, start_dt, end_dt) AS (
         ('lifetime', '0000-01-01', '9999-12-31'),
         ('2024_2025', '2024-01-01', '2025-12-31')
 ),
-targets(condition_name, ancestor_id) AS (
+targets(condition_name, ancestor_id, result_status) AS (
     VALUES
-        ('Type 2 diabetes', 201826),
-        ('Hypertensive disorder (broad)', 316866),
-        ('Essential hypertension (strict)', 320128),
-        ('COPD', NULL)
+        ('Type 2 diabetes', 201826, 'measurable'),
+        ('Hypertensive disorder (broad)', 316866, 'measurable'),
+        ('Essential hypertension (strict)', 320128, 'measurable'),
+        ('COPD', NULL, 'not measurable: target concept absent from supplied vocabulary')
 ),
 -- A's problem rows from both tables, same rule as results_table.sql (A side only)
 a_rows AS (
@@ -32,9 +32,11 @@ denom AS (
 SELECT
     d.win,
     t.condition_name,
-    count(DISTINCT r.person_id) AS n_cases,
+    t.result_status,
+    CASE WHEN t.ancestor_id IS NULL THEN NULL ELSE count(DISTINCT r.person_id) END AS n_cases,
     d.n_denom,
-    round(100.0 * count(DISTINCT r.person_id) / NULLIF(d.n_denom, 0), 2) AS pct
+    CASE WHEN t.ancestor_id IS NULL THEN NULL
+         ELSE round(100.0 * count(DISTINCT r.person_id) / NULLIF(d.n_denom, 0), 2) END AS pct
 FROM denom d
 JOIN windows w ON w.win = d.win
 CROSS JOIN targets t
@@ -43,7 +45,7 @@ LEFT JOIN concept_ancestor ca
 LEFT JOIN a_rows r
     ON r.concept_id = ca.descendant_concept_id
    AND r.start_date BETWEEN w.start_dt AND w.end_dt
-GROUP BY d.win, t.condition_name, d.n_denom
+GROUP BY d.win, t.condition_name, t.ancestor_id, t.result_status, d.n_denom
 ORDER BY d.win, t.condition_name;
 
 -- 2. Recording setting breakdown in 2024-2025

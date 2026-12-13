@@ -19,7 +19,6 @@ Thumbs.db
 
 *.db
 *.sqlite
-*.pdf
 build/
 reports/logs/
 

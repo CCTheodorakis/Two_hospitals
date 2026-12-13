@@ -57,6 +57,19 @@ class ResultsTableTests(unittest.TestCase):
             self.assertIsNone(row["pool_cases"])
             self.assertIsNone(row["pool_pct"])
 
+    def test_window_decomposition_does_not_report_copd_as_zero(self):
+        query = Path(__file__).resolve().parents[1] / "analysis" / "decompose.sql"
+        first_query = query.read_text(encoding="utf-8").split(";")[0]
+        results = {
+            row["condition_name"]: row
+            for row in self.con.execute(first_query)
+            if row["win"] == "2024_2025"
+        }
+
+        self.assertTrue(results["COPD"]["result_status"].startswith("not measurable"))
+        self.assertIsNone(results["COPD"]["n_cases"])
+        self.assertIsNone(results["COPD"]["pct"])
+
     def test_mapping_comparison_holds_the_denominator_constant(self):
         self.con.executemany(
             "INSERT INTO condition_occurrence VALUES (?,?,?,?,?)",

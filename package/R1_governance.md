@@ -1,0 +1,38 @@
+Theodorakis Christos
+
+# R1 — Governance
+
+## Status and scope
+
+This project uses a synthetic teaching cohort. No real patient records were accessed, no hospital committee approved a real-data study, and no legal basis was relied on for the current run. The arrangements below are a proposed governance model for a future study using real data; they are not claims that those approvals or safeguards were already implemented, and they require review by the participating controllers and their data protection officers (DPOs).
+
+## 1. The controller
+
+For a real study, Hospital A and Hospital B would each remain controller of their own source EHR and of the decision to prepare and disclose a site extract. The University of Crete, through a formally appointed study sponsor, is proposed as controller for the common research purpose and the analysis outputs. The hospitals would retain the patient-level data locally; the study code would run at each site and only approved aggregate results would go to the coordinating team. The institution that actually determines the purposes and essential means is the controller: running SQL does not by itself make a team a processor. If the University and hospitals jointly determine those purposes and means, they must document joint controllership under GDPR Article 26 instead. Each hospital answers to its supervisory authority for its source processing and disclosure; the University answers for its own processing and releases. Any joint-controller arrangement must identify a contact point without removing each controller's responsibilities. These roles must be confirmed in writing before real data are used.
+
+## 2. The basis
+
+The synthetic demonstration does not require a GDPR lawful basis because it contains no real, identifiable people. For a real public-interest research study, the candidate route is GDPR Article 6(1)(e), where the controller has a corresponding task established by law, together with Article 9(2)(j) for necessary scientific research involving health data and the applicable Greek national provision, Law 4624/2019, Article 22. These provisions are not a blanket permission: each controller must document its task, necessity, proportionality and the applicability of the national conditions before processing. Article 89 is a safeguards requirement, not a lawful basis. In this study those safeguards would include site-side pseudonymisation, keeping the re-identification key at the hospital, collecting only justified fields, named role-based access, encryption, access logging, no re-identification or cross-site identity matching, output disclosure review and a fixed retention/deletion schedule. The controllers' DPOs and legal advisers must confirm the basis and whether a DPIA is required; if the conditions are not met, the real-data study must not proceed on this proposed route.
+
+## 3. The access route
+
+Before any real extraction, the study sponsor would submit the protocol, purpose, legal-basis assessment, data dictionary, extraction and analysis code, data-flow diagram, retention plan, security controls and proposed output rule to each hospital separately. Each hospital's research ethics or data-governance committee would review the request with its DPO/privacy office and information-security staff, as required locally; either hospital could refuse or attach conditions. The review record would identify the protocol and code versions, variables approved, decision, conditions, authorised roles and approval date. Each site would keep its access and extraction logs; the coordinating study register would link the two approval records and record every output request and release. No site would provide an extract until its written approval and the required data-sharing/processing terms were in place.
+
+## 4. The data
+
+The supplied Hospital B file contains `row_id`, `patient_ref`, `recorded_date`, `local_code`, `local_term`, `icd10_source` and `recorded_by`. For the proposed analysis, a site-specific pseudonymous patient token is needed to count distinct people within a hospital; `row_id` is needed only for local traceability; `recorded_date` defines the 2024–2025 window; `local_code` and `local_term` support concept mapping; `icd10_source` supports mapping validation; and `recorded_by` is reduced to a recording-setting category, not used to identify a staff member. The raw patient reference, row identifier and free text would stay at the site; only the minimum coded data needed to execute the approved analysis would be used. The recorded date is when the problem was entered, not necessarily when the condition began. Hospital B did not supply sex, year of birth or encounter/visit identifiers, so age/sex adjustment and visit-level analysis are not possible. The project files do not document a formal request or refusal for these fields; they should therefore be described as “not supplied,” not as “requested and denied.” If they are needed in a future study, the request and response must be recorded and justified.
+
+## 5. The outputs
+
+The synthetic run produces site and pooled counts, percentages, mapping summaries and sensitivity comparisons; it does not demonstrate a real-data release process. In a real federated study, no row-level records, patient tokens, raw terms or re-identification keys would leave either hospital. Only aggregate outputs that pass local review would be released. The proposed release rule is a minimum cell size of 10, subject to approval by both controllers; it is a project rule, not a threshold set by GDPR or by the DARWIN EU agreement. Primary and complementary suppression must prevent reconstruction by subtraction. For example, publishing Hospital B's 84 cases and a pooled total of 90 reveals Hospital A's count of 6, even if the A cell is suppressed. The reviewer must therefore check related site totals, pooled totals, mapping scenarios and prior releases together, and suppress additional cells where necessary. A cumulative release register would record each query/version, denominator, site breakdown, suppressed cells, reviewer, approval and release date; new outputs would be checked against the entire register, not approved in isolation.
+
+## 6. The end
+
+At study close, each hospital's data custodian would confirm that temporary extracts and working tables were deleted from the analysis environment according to the agreed schedule, including scheduled expiry from backups; the source EHR remains under the hospital's ordinary retention rules. The site-held pseudonymisation key would never be transferred and would be destroyed or retained only under the hospital's approved policy. The coordinating institution would retain the approved protocol, decisions, code and versioned mappings, audit evidence, deletion confirmations and only the outputs authorised for retention. It would not retain a pooled patient-level CDM for a real-data study. In the present synthetic exercise, the teaching database and code remain in the project repository because they contain synthetic data.
+
+## References and decisions to confirm
+
+- Regulation (EU) 2016/679 (GDPR), Articles 5, 6(1)(e), 9(2)(j), 26, 28, 32, 35 and 89.
+- Greek Law 4624/2019, Article 22, concerning processing for scientific research or statistical purposes.
+- Before real processing: formally designate the study sponsor/controller, confirm each site's role (including whether Article 26 applies), verify the statutory public task and national-law conditions, approve the data-sharing terms and DPIA decision, and agree the cell threshold and retention schedule with both DPOs.
+

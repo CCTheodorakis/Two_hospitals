@@ -55,7 +55,7 @@ SETTING_CONCEPTS.append((SETTING_UNKNOWN, "B entry recorded in: unknown setting"
 # filter year_of_birth> 0.
 UNKNOWN_YEAR_OF_BIRTH = 0
 
-WINDOW = ("2024-01-01", "2025-12-31")
+WINDOW = ("2024-01-01", "2025-12-31")if 
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
